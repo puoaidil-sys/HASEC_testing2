@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}HASEC — Devices{% endblock %}
+{% block content %}
+<h4 class="page-title">All registered devices</h4>
+<p class="page-sub">Approve, deny or revoke hardware fingerprints.</p>
+<div class="card p-3">
+  {% if devices|length == 0 %}
+    <div class="empty"><span class="big">💻</span>No devices registered yet.</div>
+  {% else %}
+  <div class="table-responsive">
+  <table class="table table-sm table-hover">
+    <thead><tr><th>User</th><th>Hostname</th><th>MAC</th><th>BIOS serial</th><th>Status</th><th>Registered</th><th></th></tr></thead>
+    <tbody>
+      {% for d in devices %}
+      <tr>
+        <td>{{ d.username }}</td>
+        <td>{{ d.hostname }}</td>
+        <td><code>{{ d.mac_address }}</code></td>
+        <td><code>{{ d.bios_serial }}</code></td>
+        <td>
+          {% if d.status == 'approved' %}<span class="badge badge-approved">approved</span>
+          {% elif d.status == 'pending' %}<span class="badge badge-pending">pending</span>
+          {% else %}<span class="badge badge-denied">denied</span>{% endif %}
+        </td>
+        <td style="font-size:.85rem;" class="text-muted">{{ d.registered_at.split('T')[0] }}</td>
+        <td class="text-end text-nowrap">
+          {% if d.status != 'approved' %}
+          <form method="POST" action="{{ url_for('review_device', device_id=d.id, action='approve') }}" class="d-inline">
+            <button class="btn btn-sm btn-success">Approve</button>
+          </form>
+          {% endif %}
+          {% if d.status != 'denied' %}
+          <form method="POST" action="{{ url_for('review_device', device_id=d.id, action='deny') }}" class="d-inline">
+            <button class="btn btn-sm btn-outline-danger">Deny / Revoke</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

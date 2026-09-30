@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}HASEC — File storage{% endblock %}
+{% block content %}
+<h4 class="page-title">All uploaded files</h4>
+<p class="page-sub">Files from every user account.</p>
+<div class="card p-3">
+  {% if files|length == 0 %}
+    <div class="empty"><span class="big">📂</span>No files uploaded yet.</div>
+  {% else %}
+  <div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead><tr><th>User</th><th>Filename</th><th>Size</th><th>Uploaded</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      {% for f in files %}
+      <tr>
+        <td>{{ f.username }}</td>
+        <td>{{ f.original_filename }}</td>
+        <td class="text-muted">{{ f.filesize | filesizeformat }}</td>
+        <td style="font-size:.85rem;" class="text-muted">{{ f.uploaded_at.replace('T', ' ').split('.')[0] }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin_file_download', file_id=f.id) }}">Download</a>
+          <form method="POST" action="{{ url_for('admin_file_delete', file_id=f.id) }}" class="d-inline"
+                onsubmit='return confirm({{ ("Delete " ~ f.original_filename ~ " (owned by " ~ f.username ~ ")?")|tojson }});'>
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}HASEC — Access logs{% endblock %}
+{% block content %}
+<h4 class="page-title">Access log</h4>
+<p class="page-sub">Every sign-in attempt, newest first.</p>
+<div class="card p-3">
+  {% if logs|length == 0 %}
+    <div class="empty"><span class="big">🕒</span>No access attempts yet.</div>
+  {% else %}
+  <div class="table-responsive">
+  <table class="table table-sm table-hover">
+    <thead><tr><th>User attempted</th><th>Hostname</th><th>Result</th><th>IP</th><th>Timestamp (UTC)</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.username_attempted }}</td>
+        <td>{{ log.hostname or '—' }}</td>
+        <td>
+          {% if log.result == 'granted' %}<span class="badge badge-approved">granted</span>
+          {% elif log.result == 'pending_device' %}<span class="badge badge-pending">pending device</span>
+          {% else %}<span class="badge badge-denied">{{ log.result }}</span>{% endif %}
+        </td>
+        <td><code>{{ log.ip_address }}</code></td>
+        <td class="text-muted" style="font-size:.85rem;">{{ log.timestamp.replace('T', ' ').split('.')[0] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

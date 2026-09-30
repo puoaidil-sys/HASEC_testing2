@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}HASEC — File storage{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="text-center mb-4">
+      <div class="auth-logo">📁</div>
+      <h3 class="auth-title">HASEC File Storage</h3>
+      <p class="text-muted mb-0" style="font-size:.88rem;">Open this portal from the HASEC desktop client</p>
+    </div>
+    {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input class="form-control" name="username" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control" type="password" name="password" required>
+      </div>
+      <button class="btn btn-brand w-100 py-2">Sign in</button>
+    </form>
+    <p class="text-muted text-center mt-3 mb-0" style="font-size:.8rem;">
+      Normal users: sign in with the HASEC desktop client on an approved device.
+      Only admins can use the form above.
+    </p>
+    <hr>
+    <p class="text-center mb-0" style="font-size:.85rem;">
+      Admin? <a href="{{ url_for('login') }}">Go to the admin dashboard</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

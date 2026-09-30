@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}HASEC — Users{% endblock %}
+{% block content %}
+<h4 class="page-title">User management</h4>
+<p class="page-sub">Enable, disable, reset passwords or remove accounts.</p>
+<div class="card p-3">
+  <div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Devices</th><th>Created</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td class="fw-semibold">{{ u.username }}</td>
+        <td>{{ u.role }}</td>
+        <td>
+          {% if u.active %}<span class="badge badge-approved">active</span>
+          {% else %}<span class="badge badge-denied">disabled</span>{% endif %}
+        </td>
+        <td>{{ u.device_count }}</td>
+        <td style="font-size:.85rem;" class="text-muted">{{ u.created_at.split('T')[0] }}</td>
+        <td class="text-end">
+          <div class="d-flex justify-content-end gap-2 flex-wrap">
+            {% if not (u.role == 'admin' and u.id == session_admin_id) %}
+            <form method="POST" action="{{ url_for('toggle_user_active', user_id=u.id) }}" class="d-inline">
+              {% if u.active %}
+                <button class="btn btn-sm btn-outline-warning">Disable</button>
+              {% else %}
+                <button class="btn btn-sm btn-outline-success">Enable</button>
+              {% endif %}
+            </form>
+            {% endif %}
+
+            <button class="btn btn-sm btn-outline-secondary" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#reset-{{ u.id }}">
+              Reset password
+            </button>
+
+            {% if u.id != session_admin_id %}
+            <form method="POST" action="{{ url_for('delete_user', user_id=u.id) }}" class="d-inline"
+                  onsubmit='return confirm({{ ("Delete user " ~ u.username ~ " and all their devices? This cannot be undone.")|tojson }});'>
+              <button class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+            {% endif %}
+          </div>
+
+          <div class="collapse mt-2" id="reset-{{ u.id }}">
+            <form method="POST" action="{{ url_for('reset_user_password', user_id=u.id) }}" class="d-flex gap-2 justify-content-end">
+              <input type="password" name="new_password" class="form-control form-control-sm" style="max-width:180px;" placeholder="New password" required>
+              <button class="btn btn-sm btn-brand">Set</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

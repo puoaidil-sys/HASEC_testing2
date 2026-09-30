@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}HASEC — Admin sign in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="text-center mb-4">
+      <div class="auth-logo">🔐</div>
+      <h3 class="auth-title">HASEC</h3>
+      <p class="text-muted mb-0" style="font-size:.88rem;">Hardware-Assisted Security<br>Enforcement Controller</p>
+    </div>
+    {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Admin username</label>
+        <input class="form-control" name="username" required autofocus>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input class="form-control" type="password" name="password" required>
+      </div>
+      <button class="btn btn-brand w-100 py-2">Sign in</button>
+    </form>
+    
+    <hr>
+    <p class="text-center mb-0" style="font-size:.85rem;">
+      Looking for file storage? <a href="{{ url_for('portal_login') }}">Go to the file portal</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

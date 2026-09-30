@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}HASEC — My files{% endblock %}
+{% block content %}
+<h4 class="page-title">📁 My Files</h4>
+<p class="page-sub">Only you can see and download these files.</p>
+
+<div class="card p-3 mb-4">
+  <h5 class="mb-3">Upload a file</h5>
+  <form method="POST" action="{{ url_for('portal_upload') }}" enctype="multipart/form-data" class="d-flex gap-2 flex-wrap flex-sm-nowrap">
+    <input type="file" name="file" class="form-control" required>
+    <button class="btn btn-brand text-nowrap px-4">Upload</button>
+  </form>
+  <p class="text-muted mt-2 mb-0" style="font-size:.8rem;">
+    Allowed types: {{ allowed_extensions }} — up to {{ max_size_mb }} MB.
+  </p>
+</div>
+
+<div class="card p-3">
+  <h5 class="mb-3">Your uploaded files</h5>
+  {% if files|length == 0 %}
+    <div class="empty"><span class="big">📂</span>No files yet — upload something above.</div>
+  {% else %}
+  <div class="table-responsive">
+  <table class="table table-sm table-hover align-middle">
+    <thead><tr><th>Filename</th><th>Size</th><th>Uploaded</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      {% for f in files %}
+      <tr>
+        <td>{{ f.original_filename }}</td>
+        <td class="text-muted">{{ f.filesize | filesizeformat }}</td>
+        <td style="font-size:.85rem;" class="text-muted">{{ f.uploaded_at.replace('T', ' ').split('.')[0] }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('portal_download', file_id=f.id) }}">Download</a>
+          <form method="POST" action="{{ url_for('portal_delete', file_id=f.id) }}" class="d-inline"
+                onsubmit='return confirm({{ ("Delete " ~ f.original_filename ~ "?")|tojson }});'>
+            <button class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
